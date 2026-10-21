@@ -1,3 +1,9 @@
+import os
+from datetime import datetime, timezone
+from fastapi import Header, status
+from sqlalchemy.exc import IntegrityError
+from dotenv import load_dotenv
+from schemas import EnergyReadingCreate
 from datetime import datetime
 from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,6 +12,9 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import Building, EnergyReading, Alert
+
+load_dotenv()
+INGESTION_API_KEY = os.getenv("INGESTION_API_KEY")
 
 app = FastAPI(
     title="Smart Building Energy API",
@@ -114,3 +123,88 @@ def get_alerts(
         }
         for a in alerts
     ]
+
+@app.post("/api/readings", status_code=status.HTTP_201_CREATED)
+def create_reading(
+    reading: EnergyReadingCreate,
+    x_api_key: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    # Protect ingestion from unauthorized requests
+    if not INGESTION_API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="Ingestion API key is not configured"
+        )
+
+    if x_api_key != INGESTION_API_KEY:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid API key"
+        )
+
+    # Require timezone-aware timestamps
+    if reading.timestamp.tzinfo is None:
+        raise HTTPException(
+            status_code=422,
+            detail="Timestamp must include a timezone"
+        )
+
+    timestamp = reading.timestamp.astimezone(timezone.utc)
+
+    # Check that the building exists
+    building = db.get(Building, reading.building_id)
+
+    if building is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Building not found"
+        )
+
+    # Detect abnormal energy consumption
+    is_anomaly = reading.energy_kwh > building.threshold_kwh
+
+    new_reading = EnergyReading(
+        building_id=reading.building_id,
+        timestamp=timestamp,
+        energy_kwh=reading.energy_kwh,
+        temperature=reading.temperature,
+    )
+
+    try:
+        db.add(new_reading)
+        db.flush()
+
+        if is_anomaly:
+            new_alert = Alert(
+                building_id=reading.building_id,
+                reading_id=new_reading.id,
+                message=(
+                    f"High energy consumption: "
+                    f"{reading.energy_kwh:.2f} kWh "
+                    f"(threshold: {building.threshold_kwh:.2f} kWh)"
+                ),
+                severity="high",
+                created_at=datetime.now(timezone.utc),
+            )
+
+            db.add(new_alert)
+
+        db.commit()
+        db.refresh(new_reading)
+
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="A reading already exists for this building and timestamp"
+        )
+
+    return {
+        "id": new_reading.id,
+        "building_id": new_reading.building_id,
+        "timestamp": new_reading.timestamp,
+        "energy_kwh": new_reading.energy_kwh,
+        "temperature": new_reading.temperature,
+        "anomaly_detected": is_anomaly,
+    }

@@ -73,6 +73,13 @@ export default function App() {
 
   useEffect(() => {
     void loadDashboard();
+
+    const interval = setInterval(() => {
+      void loadDashboard();
+    }, 15000);
+
+    return () => clearInterval(interval);
+
   }, []);
 
   const filteredReadings = useMemo(
@@ -140,6 +147,7 @@ export default function App() {
             <p>
               Smart building electricity consumption analytics
             </p>
+            <p>Simulated sensor data · Auto-refresh every 15 seconds</p>
           </div>
 
           <button
@@ -148,7 +156,7 @@ export default function App() {
             disabled={loading}
           >
             <RefreshCw size={17} />
-            Refresh
+            {loading ? "Refreshing..." : "Refresh"}
           </button>
         </header>
 
