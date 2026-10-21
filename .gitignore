@@ -1,0 +1,15 @@
+# Python
+sm-venv/
+__pycache__/
+*.pyc
+.env
+
+# React
+node_modules/
+dist/
+
+# IDE
+.vscode/
+
+# Azure Functions
+local.settings.json
