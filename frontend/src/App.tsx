@@ -28,6 +28,8 @@ import type {
 
 import "./App.css";
 
+import ReportExport from "./components/ReportExport";
+
 export default function App() {
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [readings, setReadings] = useState<EnergyReading[]>([]);
@@ -231,6 +233,9 @@ export default function App() {
                 alerts={filteredAlerts}
                 buildings={buildings}
               />
+            </section>
+            <section className="dashboard-section">
+              <ReportExport buildings={buildings} />
             </section>
           </>
         )}

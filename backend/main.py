@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timezone
+from datetime import datetime, date, time, timedelta, timezone
 from fastapi import Header, status
 from sqlalchemy.exc import IntegrityError
 from dotenv import load_dotenv
@@ -9,6 +9,13 @@ from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
+
+from uuid import uuid4
+from fastapi.responses import StreamingResponse
+from azure.core.exceptions import AzureError, ResourceNotFoundError
+
+from report_service import generate_energy_csv
+from storage_service import upload_csv, download_csv
 
 from database import get_db
 from models import Building, EnergyReading, Alert
@@ -208,3 +215,101 @@ def create_reading(
         "temperature": new_reading.temperature,
         "anomaly_detected": is_anomaly,
     }
+
+@app.post("/api/reports/export")
+def export_report(
+    start_date: date,
+    end_date: date,
+    building_id: int | None = None,
+    db: Session = Depends(get_db),
+):
+    if start_date > end_date:
+        raise HTTPException(
+            status_code=400,
+            detail="Start date must be before end date"
+        )
+
+    if (end_date - start_date).days > 31:
+        raise HTTPException(
+            status_code=400,
+            detail="Maximum report range is 31 days"
+        )
+
+    if building_id is not None:
+        building = db.get(Building, building_id)
+
+        if building is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Building not found"
+            )
+
+    start = datetime.combine(
+        start_date, time.min, tzinfo=timezone.utc
+    )
+
+    end = datetime.combine(
+        end_date + timedelta(days=1),
+        time.min,
+        tzinfo=timezone.utc
+    )
+
+    csv_content = generate_energy_csv(
+        db, building_id, start, end
+    )
+
+    filename = (
+        f"energy-report-"
+        f"{start_date.isoformat()}-"
+        f"{end_date.isoformat()}-"
+        f"{uuid4().hex[:12]}.csv"
+    )
+
+    try:
+        upload_csv(csv_content, filename)
+    except AzureError:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to upload report to Azure Storage"
+        )
+
+    return {
+        "message": "Report generated successfully",
+        "filename": filename,
+        "download_path": f"/api/reports/download/{filename}"
+    }
+
+@app.get("/api/reports/download/{filename}")
+def get_report(filename: str):
+    if (
+        not filename.startswith("energy-report-")
+        or not filename.endswith(".csv")
+        or "/" in filename
+        or "\\" in filename
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid report filename"
+        )
+
+    try:
+        file_stream = download_csv(filename)
+    except ResourceNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Report not found"
+        )
+    except AzureError:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to retrieve report from Azure Storage"
+        )
+
+    return StreamingResponse(
+        file_stream,
+        media_type="text/csv",
+        headers={
+            "Content-Disposition":
+                f'attachment; filename="{filename}"'
+        }
+    )

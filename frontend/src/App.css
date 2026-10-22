@@ -300,3 +300,83 @@
     grid-template-columns: 1fr;
   }
 }
+
+.report-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  color: #2563eb;
+}
+
+.report-heading h3 {
+  color: #172033;
+}
+
+.report-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.report-controls > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-controls label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.report-controls input,
+.report-controls select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dbe2eb;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+}
+
+.export-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+}
+
+.export-button:hover {
+  background: #1d4ed8;
+}
+
+.export-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.success-message {
+  color: #15803d;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #b91c1c;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .report-controls {
+    grid-template-columns: 1fr;
+  }
+}
