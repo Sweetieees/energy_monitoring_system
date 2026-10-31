@@ -3,13 +3,26 @@ sm-venv/
 __pycache__/
 *.pyc
 .env
+*.dump
+*.backup
+.env.*
+!.env.example
+!.env.production.example
 
 # React
 node_modules/
 dist/
+frontend/deploy/
 
 # IDE
 .vscode/
+.DS_Store
 
 # Azure Functions
 local.settings.json
+
+# Azure deployment packages
+*.zip
+
+# Logs
+*.log
