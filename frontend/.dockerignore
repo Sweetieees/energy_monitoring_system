@@ -6,3 +6,5 @@ dist/
 .git/
 *.log
 coverage/
+deploy/
+*.zip
