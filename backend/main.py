@@ -1,32 +1,53 @@
 import os
 from datetime import datetime, date, time, timedelta, timezone
-from fastapi import Header, status
-from sqlalchemy.exc import IntegrityError
 from dotenv import load_dotenv
-from schemas import EnergyReadingCreate
-from datetime import datetime
-from fastapi import FastAPI, Depends, HTTPException, Query
+
+from telemetry import configure_telemetry, instrument_database
+
+load_dotenv()
+
+# Initialize monitoring before creating the FastAPI application
+configure_telemetry()
+
+from fastapi import (
+    FastAPI,
+    Depends,
+    HTTPException,
+    Query,
+    Header,
+    status,
+)
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+
 from sqlalchemy import select, func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from uuid import uuid4
-from fastapi.responses import StreamingResponse
-from azure.core.exceptions import AzureError, ResourceNotFoundError
 
+from azure.core.exceptions import (
+    AzureError,
+    ResourceNotFoundError,
+)
+
+from schemas import EnergyReadingCreate
 from report_service import generate_energy_csv
 from storage_service import upload_csv, download_csv
 
-from database import get_db
+from database import get_db, engine
 from models import Building, EnergyReading, Alert
 
-load_dotenv()
+# Instrument the existing SQLAlchemy engine
+instrument_database(engine)
+
 INGESTION_API_KEY = os.getenv("INGESTION_API_KEY")
 
 app = FastAPI(
     title="Smart Building Energy API",
     version="1.0.0"
 )
+
 
 allowed_origins = [
     origin.strip()
