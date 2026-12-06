@@ -1,325 +1,342 @@
-#  EnergyCloud — Smart Building Energy Monitoring System
+# EnergyCloud — Smart Building Energy Monitoring System
 
-##  Project Overview
+EnergyCloud is a cloud-native energy monitoring platform designed to collect, process, visualize and analyze energy consumption across multiple buildings. The platform integrates automated sensor data ingestion, anomaly detection, interactive dashboards and cloud-based reporting using Microsoft Azure.
 
-EnergyCloud is an end-to-end, cloud-based energy monitoring platform designed to collect, process, store and visualize energy consumption data from smart buildings.
+Developed as part of the Cloud Computing project at **JUNIA ISEN Lille — Team 11**.
 
-The platform simulates IoT sensor measurements, processes incoming data through a REST API, detects abnormal energy consumption and provides an interactive dashboard for monitoring building performance.
+## 1. Project Objectives
 
-Developed as part of my Master's in Big Data at JUNIA ISEN, this project demonstrates the practical integration of data engineering, full-stack development and Microsoft Azure cloud services.
+- Monitor building energy consumption through a centralized platform.
+- Automate the collection and ingestion of simulated sensor data.
+- Detect abnormal energy consumption using building-specific thresholds.
+- Provide interactive dashboards and downloadable CSV reports.
+- Deploy a secure, containerized and observable cloud application.
+- Manage cloud infrastructure using Infrastructure as Code.
 
-##  Project Objectives
-
-- Design an end-to-end data ingestion and processing pipeline.
-- Monitor energy consumption across multiple buildings.
-- Detect abnormal consumption using threshold-based anomaly detection.
-- Provide interactive dashboards for energy performance analysis.
-- Automate sensor data generation using serverless computing.
-- Generate and store CSV reports in cloud storage.
-- Deploy a complete application on Microsoft Azure.
-
-##  Key Features
-
-### Energy Monitoring Dashboard
-
-- Interactive visualization of electricity consumption.
-- Automatic dashboard refresh every 15 seconds.
-- Building-specific filtering.
-- Energy consumption and temperature KPIs.
-- Recent anomaly alerts.
-
-### Data Engineering Pipeline
-
-- Simulated IoT sensor data generation.
-- Data ingestion through REST API endpoints.
-- Data validation and processing.
-- Centralized relational data storage.
-- Historical data retrieval and aggregation.
-
-### Anomaly Detection
-
-- Building-specific energy consumption thresholds.
-- Automatic identification of abnormal energy consumption.
-- Storage and visualization of anomaly alerts.
-
-### Cloud Reporting
-
-- CSV report generation.
-- Report storage using Azure Blob Storage.
-- Downloadable energy consumption reports.
-
-### Cloud Deployment
-
-- Independently hosted frontend and backend applications.
-- Managed PostgreSQL database.
-- Serverless sensor simulation using Azure Functions.
-- Environment-based application configuration.
-
-## System Architecture
-
-The application follows a layered architecture that separates data ingestion, processing, storage and visualization.
+## 2. Application Architecture
 
 ```mermaid
 flowchart TD
-    A[Simulated IoT Sensors] --> B[Azure Functions]
-    B -->|HTTP Requests| C[FastAPI Backend]
-    C --> D[Data Validation and Processing]
-    D --> E[Anomaly Detection]
-    D --> F[(Azure PostgreSQL)]
-    E --> F
-    F --> C
-    C -->|REST API| G[React Dashboard]
-    C --> H[CSV Report Generation]
-    H --> I[Azure Blob Storage]
-    G --> J[End User]
+    U[Users] --> F[React Frontend]
+    F -->|HTTPS REST API| B[FastAPI Backend]
+    S[Azure Functions] -->|Authenticated sensor ingestion| B
+    B -->|Private Endpoint| DB[(Azure PostgreSQL)]
+    B -->|Managed Identity| ST[Azure Blob Storage]
+    KV[Azure Key Vault] -. Secure configuration .-> B
+    KV -. Ingestion API key .-> S
+    ACR[Azure Container Registry] -. Container image .-> B
+    ACR -. Container image .-> F
+    B --> AI[Application Insights]
+    S --> AI
+    AI --> LA[Log Analytics Workspace]
+    DB --> LA
+    B --> LA
+    F --> LA
+    S --> LA
 ```
 
-##  Technology Stack
+## 3. Main Features
 
-| Layer                | Technologies                             |
-| -------------------- | ---------------------------------------- |
-| Frontend             | React, TypeScript, Vite, Recharts, Axios |
-| Backend              | Python, FastAPI, SQLAlchemy, Pydantic    |
-| Database             | PostgreSQL                               |
-| Data Processing      | Python, SQL                              |
-| Cloud Computing      | Microsoft Azure                          |
-| Application Hosting  | Azure App Service                        |
-| Serverless Computing | Azure Functions                          |
-| Object Storage       | Azure Blob Storage                       |
-| Containerization     | Docker                                   |
-| Version Control      | Git, GitHub                              |
+### Energy Monitoring
 
-##  Dataset
+- Centralized monitoring of multiple buildings.
+- Energy consumption and temperature measurements.
+- Building-specific filtering.
+- Historical energy consumption visualization.
+- Aggregated energy consumption indicators.
 
-The platform uses simulated IoT sensor data representing energy consumption across three buildings.
+### Automated Data Ingestion
 
-| Building        | Category  | Energy Alert Threshold |
-| --------------- | --------- | ---------------------- |
-| Library         | Education | 15 kWh                 |
-| Gymnasium       | Sports    | 20 kWh                 |
-| Classroom Block | Education | 12 kWh                 |
+An Azure Function executes every five minutes and generates simulated sensor measurements for the monitored buildings.
 
-The initial dataset contains 2,016 simulated energy readings, representing measurements collected at 15-minute intervals.
+Measurements are transmitted to the backend through an authenticated REST API, validated and stored in PostgreSQL.
 
-The system supports additional data ingestion to simulate continuous building monitoring.
+### Anomaly Detection
 
-##  Database Design
+Energy consumption is evaluated against building-specific thresholds.
 
-The PostgreSQL database is organized around three main entities:
+| Building | Type | Threshold |
+|---|---|---:|
+| Library | Education | 15 kWh |
+| Gymnasium | Sports | 20 kWh |
+| Classroom Block | Education | 12 kWh |
 
-- **buildings:** Building information and energy consumption thresholds.
-- **energy_readings:** Historical and incoming sensor measurements.
-- **alerts:** Detected energy consumption anomalies.
+Measurements exceeding the configured threshold generate anomaly alerts.
 
-```mermaid
-erDiagram
-    BUILDINGS ||--o{ ENERGY_READINGS : contains
-    BUILDINGS ||--o{ ALERTS : generates
+### Reporting
+
+- CSV report generation.
+- Cloud-based report storage using Azure Blob Storage.
+- Report downloads through the backend API.
+- Managed identity authentication for storage access.
+
+## 4. Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend | Python 3.12, FastAPI, Uvicorn |
+| Database | PostgreSQL, SQLAlchemy |
+| Data ingestion | Azure Functions |
+| Cloud storage | Azure Blob Storage |
+| Containerization | Docker, Docker Compose |
+| Container registry | Azure Container Registry |
+| Hosting | Azure App Service |
+| Security | Azure Key Vault, Managed Identities, RBAC |
+| Monitoring | Azure Monitor, Application Insights, OpenTelemetry |
+| Infrastructure | Terraform |
+| Version control | Git, GitHub |
+
+## 5. Repository Structure
+
+```text
+energy_monitoring_system/
+├── backend/
+│   ├── main.py
+│   ├── database.py
+│   ├── models.py
+│   ├── schemas.py
+│   ├── simulator.py
+│   ├── seed.py
+│   ├── report_service.py
+│   ├── storage_service.py
+│   ├── telemetry.py
+│   ├── requirements.txt
+│   └── Dockerfile
+├── frontend/
+├── functions/
+│   ├── function_app.py
+│   ├── host.json
+│   └── requirements.txt
+├── docs/
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
-##  REST API
-
-The backend exposes REST API endpoints for data retrieval, monitoring and reporting.
-
-| Method | Endpoint                           | Description                               |
-| ------ | ---------------------------------- | ----------------------------------------- |
-| GET    | `/api/health`                      | Check API availability                    |
-| GET    | `/api/buildings`                   | Retrieve monitored buildings              |
-| GET    | `/api/readings`                    | Retrieve energy readings                  |
-| GET    | `/api/summary`                     | Retrieve aggregated monitoring statistics |
-| GET    | `/api/alerts`                      | Retrieve anomaly alerts                   |
-| GET    | `/api/reports/download/{filename}` | Download a generated report               |
-
-Additional API functionality supports sensor data ingestion and CSV report generation.
-
-FastAPI also provides interactive API documentation through the `/docs` endpoint.
-
-##  Azure Cloud Infrastructure
-
-| Azure Service                 | Purpose                          |
-| ----------------------------- | -------------------------------- |
-| Azure App Service             | Hosting the React frontend       |
-| Azure App Service             | Hosting the FastAPI backend      |
-| Azure Database for PostgreSQL | Managed relational data storage  |
-| Azure Blob Storage            | Persistent CSV report storage    |
-| Azure Functions               | Automated sensor data generation |
-
-The cloud architecture separates application hosting, database management, object storage and serverless computing into dedicated services.
-
-##  Getting Started
+## 6. Getting Started
 
 ### Prerequisites
 
-- Python
-- Node.js and npm
-- PostgreSQL
-- Docker
 - Git
-- Azure account for cloud deployment
+- Python 3.12
+- Node.js and npm
+- Docker and Docker Compose
+- PostgreSQL for non-containerized local development
 
-### 1. Clone the Repository
+### Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd <repository-directory>
+git clone https://github.com/Sweetieees/energy_monitoring_system.git
+cd energy_monitoring_system
 ```
 
-### 2. Configure the Backend
+### Environment Configuration
+
+Use `.env.example` as a reference to configure the required environment variables for local development.
+
+Depending on the execution environment, configuration includes:
+
+- `DATABASE_URL`
+- `INGESTION_API_KEY`
+- `FRONTEND_ORIGINS`
+- `AZURE_STORAGE_ACCOUNT_URL`
+- `AZURE_STORAGE_CONTAINER`
+- `APPLICATIONINSIGHTS_CONNECTION_STRING`
+- `OTEL_SERVICE_NAME`
+
+Application Insights configuration is optional for local development.
+
+Never commit credentials, API keys, database passwords or environment files containing secrets.
+
+### Run with Docker Compose
+
+After configuring the environment variables required by the Compose file:
+
+```bash
+docker compose up --build
+```
+
+### Run the Backend Locally
 
 ```bash
 cd backend
 python -m venv .venv
 ```
 
-Activate the virtual environment on Windows:
+Activate the virtual environment.
+
+Windows PowerShell:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
-On Linux or macOS:
+Linux or macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
-Install the dependencies:
+Install dependencies and start the API:
 
 ```bash
 pip install -r requirements.txt
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-### 3. Configure Environment Variables
+Interactive API documentation:
 
-Create a backend `.env` file with the appropriate configuration:
+http://localhost:8000/docs
 
-```env
-DATABASE_URL=your_postgresql_connection_string
-INGESTION_API_KEY=your_api_key
-AZURE_STORAGE_CONNECTION_STRING=your_storage_connection_string
-AZURE_STORAGE_CONTAINER=energy-reports
-FRONTEND_ORIGINS=http://localhost:5173
-```
-
-Ensure that the PostgreSQL database is running and initialized before starting the backend.
-
-Start the FastAPI server:
-
-```bash
-uvicorn main:app --reload
-```
-
-The backend will be available at:
-
-```text
-http://localhost:8000
-```
-
-### 4. Configure the Frontend
-
-Open a new terminal:
+### Run the Frontend Locally
 
 ```bash
 cd frontend
 npm install
-```
-
-Create a `.env` file:
-
-```env
-VITE_API_URL=http://localhost:8000
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Access the dashboard at:
+Configure `VITE_API_URL` to point to the running backend.
 
-```text
-http://localhost:5173
-```
+## 7. REST API
 
-##  Security and Configuration
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Backend health status |
+| GET | `/api/buildings` | Retrieve monitored buildings |
+| GET | `/api/readings` | Retrieve energy measurements |
+| GET | `/api/summary` | Retrieve aggregated energy indicators |
+| GET | `/api/alerts` | Retrieve anomaly alerts |
 
-The application uses environment variables to manage database credentials, API keys and cloud storage connection strings.
+Additional ingestion and reporting endpoints are documented through FastAPI's interactive OpenAPI documentation.
 
-Security considerations include:
+## 8. Azure Deployment
 
-- API key authentication for sensor data ingestion.
-- CORS configuration for authorized frontend origins.
-- PostgreSQL firewall rules.
-- Encrypted PostgreSQL connections in Azure.
-- Separation of application code and sensitive configuration.
+The production application is deployed using containerized Azure App Services.
 
-Sensitive credentials and environment files are excluded from version control.
+- Backend container: `energycloud-backend:v3`
+- Frontend container: `energycloud-frontend:v2`
+- Automated ingestion: Azure Functions
+- Database: Azure Database for PostgreSQL Flexible Server
+- Report storage: Azure Blob Storage
 
-##  Application Screenshots
+Infrastructure provisioning and configuration are maintained in the separate `energy_monitoring_infrastructure` repository.
 
-### Energy Monitoring Dashboard
-<img width="1807" height="908" alt="image" src="https://github.com/user-attachments/assets/87469045-4dae-4f8a-9ac8-4b92564db47c" />
+### Live Application
 
+Frontend:
 
-### Anomaly Detection
-<img width="1562" height="780" alt="image" src="https://github.com/user-attachments/assets/4ebb8ae3-cf94-41f9-8f1c-31eb04573665" />
+https://web-energy-6875cf3d9a.azurewebsites.net
 
+Backend API:
 
-##  Live Deployment
+https://api-energy-6875cf3d9a.azurewebsites.net
 
-Frontend: [https://energy-frontend-g11.azurewebsites.net](https://energy-frontend-g11.azurewebsites.net)
+Health endpoint:
 
-**Note:** Cloud resources may be temporarily stopped when the application is not in use to optimize Azure costs.
+https://api-energy-6875cf3d9a.azurewebsites.net/api/health
 
-##  Technical Challenges and Solutions
+The availability of these endpoints depends on the Azure resources remaining active.
 
-| Challenge                                           | Solution                                                             |
-| --------------------------------------------------- | -------------------------------------------------------------------- |
-| PostgreSQL connectivity issues                      | Configured database networking and firewall access                   |
-| Frontend API requests returning HTML                | Corrected the production API base URL and rebuilt the frontend       |
-| Cross-origin API requests blocked                   | Configured authorized frontend origins through environment variables |
-| Windows-to-Linux deployment archive incompatibility | Generated deployment archives using Unix-compatible file paths       |
-| Secure cloud configuration                          | Managed credentials through environment variables                    |
-| Continuous sensor data generation                   | Designed a timer-triggered serverless ingestion mechanism            |
+## 9. Security
 
-##  Key Learning Outcomes
+The application implements the following security mechanisms:
 
-Through this project, I gained practical experience in:
+- HTTPS communication.
+- API key authentication for sensor ingestion.
+- Azure Key Vault references for sensitive configuration.
+- User-assigned managed identities.
+- Role-based access control.
+- Private PostgreSQL connectivity.
+- Managed identity authentication for Azure Container Registry and Blob Storage.
+- Non-root backend container execution.
+- Restricted deployment authentication.
 
-- Designing end-to-end data engineering pipelines.
-- Developing REST APIs with FastAPI.
-- Relational database design and SQL-based data processing.
-- Building interactive monitoring dashboards.
-- Deploying full-stack applications on Microsoft Azure.
-- Integrating managed databases and cloud storage.
-- Implementing serverless computing.
-- Troubleshooting cloud networking, deployment and application configuration.
-- Managing cloud resource consumption and deployment costs.
+## 10. Monitoring and Observability
 
-##  Future Improvements
+EnergyCloud integrates Azure Monitor for centralized operational monitoring.
 
-- Integrate real IoT devices using MQTT or LoRaWAN.
-- Implement machine learning-based anomaly detection.
-- Develop energy consumption forecasting models.
-- Introduce event-driven ingestion using Azure Event Hubs.
-- Implement automated CI/CD pipelines with GitHub Actions.
-- Integrate Azure Monitor and Application Insights.
-- Add user authentication and role-based access control.
-- Implement infrastructure as code using Terraform or Bicep.
+- Application Insights integration.
+- OpenTelemetry instrumentation for the backend.
+- HTTP request and error logging.
+- Azure Functions execution logs.
+- PostgreSQL diagnostic logs.
+- Centralized Log Analytics Workspace.
+- Backend HTTP server error alert.
+- SQLAlchemy dependency instrumentation.
+- Cost-conscious trace sampling.
 
-##  Author
+## 11. Validation Results
 
-**Gifty Akuetteh**
+The deployed application was successfully tested for:
 
-Master's Student in Big Data — JUNIA ISEN, Lille, France
+- Backend health and availability.
+- Building retrieval.
+- Energy reading retrieval.
+- Aggregated energy indicators.
+- Authenticated sensor ingestion.
+- Anomaly detection.
+- Automated periodic data ingestion.
+- CSV report generation and download.
+- Centralized diagnostic log collection.
 
-Interests: Data Engineering, Big Data, Artificial Intelligence and Cloud Computing.
+A production validation snapshot recorded:
 
-##  Academic Context
+| Indicator | Result |
+|---|---:|
+| Monitored buildings | 3 |
+| Energy readings | 2,424 |
+| Total recorded energy | 19,745.86 kWh |
+| Anomaly alerts | 47 |
 
-This project was developed as part of the Cloud Computing module of the Master's in Big Data programme at JUNIA ISEN.
+These values evolve as additional sensor measurements are generated.
 
----
+## 12. Continuous Integration and Continuous Deployment (CI/CD)
 
- If you find this project interesting, feel free to star the repository!
+EnergyCloud implements an automated CI/CD pipeline using GitHub Actions to ensure application quality, reproducibility, and secure cloud deployment.
+
+### Continuous Integration
+
+The CI pipeline runs automatically on feature branch pushes, pushes to `main`, and pull requests targeting `main`.
+
+It performs:
+
+- Python dependency installation and syntax validation.
+- Automated FastAPI tests.
+- React and TypeScript production builds.
+- Backend and frontend Docker image builds.
+
+### Continuous Deployment
+
+Following successful CI checks, pushes to the `main` branch trigger the production deployment workflow.
+
+The deployment pipeline is configured to:
+
+1. Authenticate to Microsoft Azure using OpenID Connect (OIDC).
+2. Build production-ready backend and frontend Docker images.
+3. Tag images using the Git commit SHA for version traceability.
+4. Push container images to Azure Container Registry.
+5. Update the Azure App Service container configurations.
+6. Verify backend health, database connectivity, and frontend availability.
+
+Authentication uses a federated user-assigned managed identity with scoped Azure RBAC permissions, eliminating the need for long-lived Azure deployment credentials in GitHub.
+
+**Validation status:** Automated CI checks have passed successfully. 
+
+## 13. Known Limitations and Future Improvements
+
+- Sensor measurements are currently simulated.
+- Anomaly detection uses configurable thresholds rather than predictive machine learning.
+- Advanced distributed tracing and Application Insights telemetry delivery require further validation.
+- Key Vault audit log delivery has not yet been confirmed.
+- Future versions could integrate physical IoT sensors, predictive analytics and automated energy optimization.
+
+## 14. Project Team
+
+**JUNIA ISEN Lille — Team 11**
+
+Cloud Computing Project — Academic Year 2026–2027
+
+Developed for academic and educational purposes.

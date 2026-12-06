@@ -26,3 +26,23 @@ local.settings.json
 
 # Logs
 *.log
+
+# Virtual environments
+.venv/
+venv/
+
+# Python testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Sensitive configuration
+*.pem
+*.key
