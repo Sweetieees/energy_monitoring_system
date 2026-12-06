@@ -293,7 +293,39 @@ A production validation snapshot recorded:
 
 These values evolve as additional sensor measurements are generated.
 
-## 12. Known Limitations and Future Improvements
+## 12. Continuous Integration and Continuous Deployment (CI/CD)
+
+EnergyCloud implements an automated CI/CD pipeline using GitHub Actions to ensure application quality, reproducibility, and secure cloud deployment.
+
+### Continuous Integration
+
+The CI pipeline runs automatically on feature branch pushes, pushes to `main`, and pull requests targeting `main`.
+
+It performs:
+
+- Python dependency installation and syntax validation.
+- Automated FastAPI tests.
+- React and TypeScript production builds.
+- Backend and frontend Docker image builds.
+
+### Continuous Deployment
+
+Following successful CI checks, pushes to the `main` branch trigger the production deployment workflow.
+
+The deployment pipeline is configured to:
+
+1. Authenticate to Microsoft Azure using OpenID Connect (OIDC).
+2. Build production-ready backend and frontend Docker images.
+3. Tag images using the Git commit SHA for version traceability.
+4. Push container images to Azure Container Registry.
+5. Update the Azure App Service container configurations.
+6. Verify backend health, database connectivity, and frontend availability.
+
+Authentication uses a federated user-assigned managed identity with scoped Azure RBAC permissions, eliminating the need for long-lived Azure deployment credentials in GitHub.
+
+**Validation status:** Automated CI checks have passed successfully. 
+
+## 13. Known Limitations and Future Improvements
 
 - Sensor measurements are currently simulated.
 - Anomaly detection uses configurable thresholds rather than predictive machine learning.
@@ -301,7 +333,7 @@ These values evolve as additional sensor measurements are generated.
 - Key Vault audit log delivery has not yet been confirmed.
 - Future versions could integrate physical IoT sensors, predictive analytics and automated energy optimization.
 
-## 13. Project Team
+## 14. Project Team
 
 **JUNIA ISEN Lille — Team 11**
 
