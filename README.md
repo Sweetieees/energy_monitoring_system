@@ -11,7 +11,7 @@ Developed as part of the Cloud Computing project at **JUNIA ISEN Lille — Team 
 - Detect abnormal energy consumption using building-specific thresholds.
 - Provide interactive dashboards and downloadable CSV reports.
 - Deploy a secure, containerized and observable cloud application.
-- Manage cloud infrastructure using Infrastructure as Code.
+- Manage cloud infrastructure using Infrastructure as Code
 
 ## 2. Application Architecture
 
