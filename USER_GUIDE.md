@@ -72,4 +72,4 @@ The application is an academic demonstration using simulated data. Threshold-bas
 - [Infrastructure repository](https://github.com/Sweetieees/energy_monitoring_infrastructure)
 - [API documentation](https://api-energy-6875cf3d9a.azurewebsites.net/docs) (if enabled in the deployed configuration)
 
-Configuration and functionality are based on project validation in December 2026. Screenshots of the dashboard, building selector, alerts and CSV controls may be added after checking the live interface.
+Configuration and functionality are based on project validation in December 2026. Screenshots of the dashboard, building selector, alerts and CSV controls may be added after checking the live interface
