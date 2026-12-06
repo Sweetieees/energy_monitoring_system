@@ -336,6 +336,10 @@ Authentication uses a federated user-assigned managed identity with scoped Azure
 ## 14. Project Team
 
 **JUNIA ISEN Lille — Team 11**
+1. Gifty Naa Teki AKUETTEH
+2. Nisy Adjei ACHEAMPONG
+3. Gabriel Nii Attoh QUAYE
+4. Derrick MARFO
 
 Cloud Computing Project — Academic Year 2026–2027
 
